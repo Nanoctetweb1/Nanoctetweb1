@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facturation | BETTER HOME SARLU</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+:root{
+  --blue:#0b2c4d;
+  --gold:#d4a017;
+  --bg:#f3f6fa;
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:30px;
+  background:var(--bg);
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.container{max-width:1300px;margin:auto}
+
+.header,.card,.facture{
+  background:#fff;
+  border-radius:18px;
+  padding:30px;
+  box-shadow:0 10px 30px rgba(0,0,0,.1);
+}
+
+.header{
+  display:flex;
+  gap:30px;
+  align-items:center;
+}
+
+.header img{height:100px}
+
+.section-bar{
+  background:linear-gradient(90deg,var(--blue),#fff);
+  color:#fff;
+  padding:14px;
+  border-radius:10px;
+  margin:30px 0 20px;
+  font-weight:600;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+label{font-size:13px;font-weight:600}
+
+input,textarea{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+textarea{resize:none}
+
+button{
+  margin-top:25px;
+  background:linear-gradient(135deg,var(--blue),#123f6f);
+  color:#fff;
+  padding:15px 40px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.facture{
+  display:none;
+  width:210mm;
+  min-height:297mm;
+  margin:60px auto;
+}
+
+.fact-header{
+  display:flex;
+  justify-content:space-between;
+  border-bottom:3px solid var(--blue);
+  padding-bottom:15px;
+}
+
+.fact-title{
+  text-align:center;
+  font-size:28px;
+  letter-spacing:3px;
+  margin:30px 0;
+}
+
+.infos{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:30px;
+}
+th,td{
+  border:1px solid #000;
+  padding:10px;
+  text-align:center;
+}
+th{background:#f1f4f8}
+
+.total{background:#eef2f6;font-weight:bold}
+.net{background:var(--gold);font-weight:bold}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  margin-top:40px;
+  align-items:flex-start;
+  gap:20px;
+}
+
+.bank-box{
+  border:1px solid #000;
+  border-radius:12px;
+  padding:12px 14px;
+  width:60%;
+  min-width:320px;
+  background:#fff;
+}
+.bank-box strong{color:var(--blue)}
+.bank-line{font-size:12.5px; line-height:1.55}
+
+.ar-legal{
+  margin-top:35px;
+  font-size:12.5px;
+  line-height:1.6;
+  border-top:2px dashed #999;
+  padding-top:15px;
+}
+.no-print{ }
+
+.error{
+  color:#b00020;
+  font-size:13px;
+  margin-top:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- ENTREPRISE -->
+<div class="header">
+  <img src="http://nanoctetweb.site/facturetest/logo.png" alt="Logo BETTER HOME">
+  <div>
+    <strong style="font-size:22px;color:#0b2c4d">BETTER HOME SARLU</strong><br>
+    RCCM : KNG/RCCM/24-B-01692<br>
+    ID NAT : 01-F4300-N60707A<br>
+    NIF : A2416408M<br>
+    CNSS : 1015586200<br>
+    Lubumbashi – RDC
+  </div>
+</div>
+
+<!-- FORMULAIRE -->
+<div class="card">
+  <div class="section-bar">PARAMÈTRES</div>
+  <div class="grid">
+    <div>
+      <label>Date</label>
+      <input type="date" id="dateFacture">
+    </div>
+    <div>
+      <label>N° Facture</label>
+      <input id="numeroFacture" readonly>
+    </div>
+  </div>
+
+  <div class="section-bar">CLIENT</div>
+  <div class="grid">
+    <div><label>Client</label><input id="client"></div>
+    <div><label>RCCM</label><input id="rccm"></div>
+    <div><label>N° Impôt</label><input id="impot"></div>
+    <div><label>Adresse</label><input id="adresse"></div>
+    <div><label>Ville</label><input id="ville"></div>
+  </div>
+
+  <!-- ✅ AJOUT BANQUE -->
+  <div class="section-bar">COORDONNÉES BANCAIRES</div>
+  <div class="grid">
+    <div><label>Banque</label><input id="banque" placeholder="Ex: Rawbank"></div>
+    <div><label>Titulaire du compte</label><input id="titulaire" placeholder="Ex: BETTER HOME SARLU"></div>
+    <div><label>N° Compte / IBAN</label><input id="compte" placeholder="Ex: 1234567890"></div>
+    <div><label>SWIFT / BIC</label><input id="swift" placeholder="Ex: RAWBCDKI"></div>
+    <div style="grid-column:1/-1"><label>Devise / Instructions</label><input id="instructions" placeholder="Ex: Paiement en USD, référence: N° facture"></div>
+  </div>
+
+  <div class="section-bar">FACTURATION</div>
+  <div class="grid">
+    <div style="grid-column:1/-1">
+      <label>Description</label>
+      <textarea id="description"></textarea>
+    </div>
+    <div><label>Unité</label><input id="unite"></div>
+    <div><label>Quantité</label><input id="qte" type="number" min="0" step="1" value="1"></div>
+    <div><label>P.U (USD)</label><input id="pu" type="number" min="0" step="0.01"></div>
+    <div><label>Total HT</label><input id="ht" readonly></div>
+    <div><label>ARSP 1,2 %</label><input id="arsp" readonly></div>
+    <div><label>TVA 16 %</label><input id="tva" readonly></div>
+    <div><label>NET À PAYER</label><input id="net" readonly></div>
+  </div>
+
+  <div id="formError" class="error" aria-live="polite"></div>
+
+  <button type="button" onclick="generer()">Générer la facture</button>
+</div>
+
+<!-- FACTURE -->
+<div class="facture" id="facture">
+  <div class="fact-header">
+    <strong>FACTURE N° <span id="f_num"></span></strong>
+    <span>Date : <span id="f_date"></span></span>
+  </div>
+
+  <div class="fact-title">FACTURE</div>
+
+  <div class="infos">
+    <div>
+      <strong>Client :</strong> <span id="f_client"></span><br>
+      RCCM : <span id="f_rccm"></span><br>
+      N° Impôt : <span id="f_impot"></span><br>
+      Adresse : <span id="f_adresse"></span><br>
+      Ville : <span id="f_ville"></span>
+    </div>
+
+    <!-- ✅ BLOC BANQUE (dans la facture) -->
+    <div>
+      <strong style="color:#0b2c4d">Coordonnées bancaires</strong><br>
+      Banque : <span id="f_banque"></span><br>
+      Titulaire : <span id="f_titulaire"></span><br>
+      Compte/IBAN : <span id="f_compte"></span><br>
+      SWIFT/BIC : <span id="f_swift"></span><br>
+      Instructions : <span id="f_instructions"></span>
+    </div>
+  </div>
+
+  <table>
+    <tr>
+      <th>Description</th><th>Unité</th><th>Qté</th><th>P.U</th><th>Total HT</th>
+    </tr>
+    <tr>
+      <td id="f_desc"></td>
+      <td id="f_unite"></td>
+      <td id="f_qte"></td>
+      <td id="f_pu"></td>
+      <td id="f_ht"></td>
+    </tr>
+    <tr class="total"><td colspan="4">ARSP 1,2 %</td><td id="f_arsp"></td></tr>
+    <tr class="total"><td colspan="4">TVA 16 %</td><td id="f_tva"></td></tr>
+    <tr class="net"><td colspan="4">NET À PAYER TTC</td><td id="f_net"></td></tr>
+  </table>
+
+  <div class="footer">
+    <div id="qrcode"></div>
+
+    <!-- ✅ Rappel banque en bas (propre et utile) -->
+    <div class="bank-box">
+      <strong>Règlement par virement</strong>
+      <div class="bank-line">
+        Banque : <span id="f_banque2"></span><br>
+        Titulaire : <span id="f_titulaire2"></span><br>
+        Compte/IBAN : <span id="f_compte2"></span><br>
+        SWIFT/BIC : <span id="f_swift2"></span><br>
+        <span id="f_instructions2"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ar-legal">
+    <strong>ARRÊTÉ LÉGAL DE FACTURATION</strong><br>
+    La présente facture est arrêtée à la somme de
+    <strong><span id="f_net_legal"></span></strong> toutes taxes comprises
+    et payable au bénéfice de <strong>BETTER HOME SARLU</strong>.
+  </div>
+
+  <button id="btnPdf" class="no-print" type="button" onclick="pdf()">Télécharger la facture en PDF</button>
+</div>
+
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+let seq = Number(localStorage.getItem("better_seq") || 0);
+seq += 1;
+localStorage.setItem("better_seq", String(seq));
+$("numeroFacture").value = "BH-" + new Date().getFullYear() + "-" + String(seq).padStart(4, "0");
+
+// date par défaut = aujourd'hui
+if (!$("dateFacture").value) {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  $("dateFacture").value = `${yyyy}-${mm}-${dd}`;
+}
+
+const formatMoney = (value) => `${value.toFixed(2)} USD`;
+const readNumber = (id) => {
+  const raw = Number($(id).value);
+  return Number.isFinite(raw) && raw >= 0 ? raw : 0;
+};
+
+function setText(id, value) {
+  $(id).innerText = value || "";
+}
+
+function buildQrPayload(details) {
+  return JSON.stringify({
+    facture: details.numero,
+    date: details.date,
+    client: details.client,
+    service: details.description,
+    unite: details.unite,
+    quantite: details.qte,
+    montant: details.net,
+    devise: "USD",
+    banque: details.banque,
+    titulaire: details.titulaire,
+    compte: details.compte,
+    swift: details.swift,
+    instructions: details.instructions
+  });
+}
+
+function generer(){
+  const q = readNumber("qte");
+  const puv = readNumber("pu");
+  const errorBox = $("formError");
+  errorBox.textContent = "";
+
+  if (!$("client").value.trim()) {
+    errorBox.textContent = "Veuillez renseigner le nom du client.";
+  }
+
+  const htVal = q * puv;
+  const ar = htVal * 0.012;
+  const tvaVal = htVal * 0.16;
+  const netVal = htVal + ar + tvaVal;
+
+  $("ht").value = htVal.toFixed(2);
+  $("arsp").value = ar.toFixed(2);
+  $("tva").value = tvaVal.toFixed(2);
+  $("net").value = netVal.toFixed(2);
+
+  setText("f_num", $("numeroFacture").value);
+  setText("f_client", $("client").value);
+  setText("f_rccm", $("rccm").value);
+  setText("f_impot", $("impot").value);
+  setText("f_adresse", $("adresse").value);
+  setText("f_ville", $("ville").value);
+  setText("f_date", $("dateFacture").value);
+
+  setText("f_desc", $("description").value);
+  setText("f_unite", $("unite").value);
+  setText("f_qte", String(q));
+  setText("f_pu", formatMoney(puv));
+  setText("f_ht", formatMoney(htVal));
+  setText("f_arsp", formatMoney(ar));
+  setText("f_tva", formatMoney(tvaVal));
+  setText("f_net", formatMoney(netVal));
+  setText("f_net_legal", formatMoney(netVal));
+
+  // ✅ banque vers facture + rappel bas
+  const banque = $("banque").value;
+  const titulaire = $("titulaire").value;
+  const compte = $("compte").value;
+  const swift = $("swift").value;
+  const instructions = $("instructions").value;
+
+  setText("f_banque", banque);
+  setText("f_titulaire", titulaire);
+  setText("f_compte", compte);
+  setText("f_swift", swift);
+  setText("f_instructions", instructions);
+
+  setText("f_banque2", banque);
+  setText("f_titulaire2", titulaire);
+  setText("f_compte2", compte);
+  setText("f_swift2", swift);
+  setText("f_instructions2", instructions);
+
+  // ✅ QR Code
+  const qrBox = $("qrcode");
+  qrBox.innerHTML = "";
+  const qrPayload = buildQrPayload({
+    numero: $("numeroFacture").value,
+    date: $("dateFacture").value,
+    client: $("client").value,
+    description: $("description").value,
+    unite: $("unite").value,
+    qte: q,
+    net: netVal.toFixed(2),
+    banque,
+    titulaire,
+    compte,
+    swift,
+    instructions
+  });
+
+  if (window.QRCode) {
+    new QRCode(qrBox,{
+      text: qrPayload,
+      width:120,
+      height:120
+    });
+  } else {
+    qrBox.textContent = "QR code indisponible (bibliothèque non chargée).";
+  }
+
+  $("facture").style.display = "block";
+  $("facture").scrollIntoView({behavior:"smooth"});
+}
+
+async function pdf(){
+  const element = $("facture");
+  if (element.style.display === "none") {
+    generer();
+  }
+
+  const btn = $("btnPdf");
+
+  element.style.display = "block";
+
+  // masquer le bouton dans le PDF
+  const oldBtnDisplay = btn.style.display;
+  btn.style.display = "none";
+
+  // laisser le temps au rendu (QR code, layout)
+  await new Promise((r) => setTimeout(r, 150));
+
+  const opt = {
+    filename: ($("f_num").innerText || "FACTURE") + ".pdf",
+    margin: [8, 8, 8, 8],
+    image: { type: "jpeg", quality: 0.98 },
+    html2canvas: {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      scrollY: 0
+    },
+    jsPDF: {
+      unit: "mm",
+      format: "a4",
+      orientation: "portrait"
+    },
+    pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+  };
+
+  try{
+    await html2pdf().set(opt).from(element).save();
+  } finally {
+    btn.style.display = oldBtnDisplay || "inline-block";
+  }
+}
+</script>
+
+</body>
+</html>
